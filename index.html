@@ -11,8 +11,8 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#020617;font-family:"Noto Sans SC",sans-serif}
 #bg{position:fixed;inset:0;z-index:0;background:
-radial-gradient(circle at 50% 20%,rgba(56,189,248,.18),transparent 45%),
-radial-gradient(circle at 80% 80%,rgba(168,85,247,.16),transparent 40%),
+radial-gradient(circle at 50% 20%, rgba(56,189,248,.18), transparent 45%),
+radial-gradient(circle at 80% 80%, rgba(168,85,247,.16), transparent 40%),
 linear-gradient(180deg,#020617 60%,#0b1026 100%)}
 canvas{position:fixed;inset:0;display:block}
 #snow{z-index:1}
@@ -28,4 +28,114 @@ box-shadow:0 20px 60px rgba(0,0,0,.45)}
 #nameInput{width:100%;padding:13px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
 background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none;margin-bottom:18px}
 #nameInput::placeholder{color:#94a3b8}
-#startBtn{width:100%;padding:14px;bor
+#startBtn{width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:600;color:#1f2937;
+background:linear-gradient(135deg,#fde68a,#fca5a5);cursor:pointer;transition:transform .2s}
+#startBtn:active{transform:scale(.97)}
+#blessing{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;text-align:center;color:#e2e8f0;pointer-events:none}
+#blessing .big{font-size:18px;letter-spacing:.18em;margin-bottom:6px}
+#blessing .small{font-size:13px;color:#cbd5e1}
+#audio{display:none}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="snow"></canvas>
+<canvas id="treeCanvas"></canvas>
+
+<div id="gate">
+  <div class="card">
+    <div class="kicker">✦ A LITTLE CHRISTMAS MAGIC ✦</div>
+    <h1>写下你的名字</h1>
+    <p>这棵树，只为这个名字亮起</p>
+    <input id="nameInput" placeholder="请在这里输入名字" autocomplete="off"/>
+    <button id="startBtn">点亮圣诞树 ✦</button>
+  </div>
+</div>
+
+<div id="blessing">
+  <div class="big">圣诞快乐 十二月</div>
+  <div class="small">喜而悦 希望我们的今天比昨天更幸福</div>
+</div>
+
+<audio id="audio" src="bgm.mp3" loop>
+
+<script>
+// ===== 基础画布 =====
+const snowC=document.getElementById('snow');
+const treeC=document.getElementById('treeCanvas');
+const sctx=snowC.getContext('2d');
+const tctx=treeC.getContext('2d');
+let W,H,DPR;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth; H=window.innerHeight;
+  [snowC,treeC].forEach(c=>{c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px'});
+  sctx.setTransform(DPR,0,0,DPR,0,0);
+  tctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize',resize);resize();
+
+// ===== 雪花 180 =====
+const flakes=[];
+for(let i=0;i<180;i++){
+  flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.8+.4,
+  vy:Math.random()*.5+.2,vx:(Math.random()-.5)*.3,ph:Math.random()*Math.PI*2});
+}
+function drawSnow(t){
+  sctx.clearRect(0,0,W,H);
+  flakes.forEach(f=>{
+    f.y+=f.vy; f.x+=f.vx+Math.sin(t/1200+f.ph)*.25;
+    if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
+    sctx.beginPath();
+    sctx.fillStyle='rgba(255,255,255,.8)';
+    sctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+    sctx.fill();
+  });
+  requestAnimationFrame(drawSnow);
+}
+drawSnow(0);
+
+// ===== 220 碎片：乱飘 → 汇聚锥形树 =====
+const totalPieces=220;
+const pieces=[];
+const CX=()=>W/2;
+const topY=()=>H*0.16;
+const treeH=()=>H*0.62;
+const maxR=()=>Math.min(W*0.34,230);
+function treePoint(){
+  const p=Math.pow(Math.random(),0.72); // 0顶 1底
+  const y=topY()+p*treeH();
+  const rad=maxR()*p*(0.75+Math.random()*0.35);
+  const a=Math.random()*Math.PI*2;
+  return {tx:CX()+Math.cos(a)*rad, ty:y, tz:(Math.random()-.5)*60};
+}
+for(let i=0;i<totalPieces;i++){
+  const tp=treePoint();
+  pieces.push({
+    x:Math.random()*W, y:Math.random()*H, z:(Math.random()-.5)*120,
+    tx:tp.tx, ty:tp.ty, tz:tp.tz,
+    vx:(Math.random()-.5)*.6, vy:(Math.random()-.5)*.6,
+    hue:Math.random()<.72? (145+Math.random()*40) : (42+Math.random()*18),
+    size:Math.random()*2.2+1.2, ph:Math.random()*Math.PI*2
+  });
+}
+let started=false;
+let spin=0;
+function lerp(a,b,k){return a+(b-a)*k}
+function drawTree(t){
+  tctx.clearRect(0,0,W,H);
+  spin += started ? 0.004 : 0.012;
+  const cx=CX(), cy=H*0.52;
+  pieces.forEach((p,i)=>{
+    if(started){
+      p.x=lerp(p.x,p.tx,0.045);
+      p.y=lerp(p.y,p.ty,0.045);
+      p.z=lerp(p.z,p.tz,0.045);
+    }else{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    }
+    const rx=p.x-cx, ry=p.y-cy;
+    const cos=Math.cos(spin), sin=Math.sin(spin);
+    const x=cx+rx*cos - p.z*sin*0.35;
+    const y=cy+ry + p.z
