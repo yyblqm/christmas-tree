@@ -1,141 +1,220 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>圣诞快乐 十二月</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+SC:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#020617;font-family:"Noto Sans SC",sans-serif}
-#bg{position:fixed;inset:0;z-index:0;background:
-radial-gradient(circle at 50% 20%, rgba(56,189,248,.18), transparent 45%),
-radial-gradient(circle at 80% 80%, rgba(168,85,247,.16), transparent 40%),
-linear-gradient(180deg,#020617 60%,#0b1026 100%)}
+html,body{width:100%;height:100%;overflow:hidden;background:#070b1d;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+#bg{position:fixed;inset:0;background:
+ radial-gradient(circle at 20% 15%,rgba(80,120,255,.22),transparent 45%),
+ radial-gradient(circle at 80% 25%,rgba(180,80,220,.18),transparent 45%),
+ linear-gradient(180deg,#060918,#0d1230 60%,#120a24)}
 canvas{position:fixed;inset:0;display:block}
-#snow{z-index:1}
-#treeCanvas{z-index:2}
-#gate{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(2,6,23,.35);transition:opacity .8s ease,visibility .8s}
-#gate.hide{opacity:0;visibility:hidden;pointer-events:none}
-.card{width:min(92vw,460px);padding:34px 28px;border-radius:22px;text-align:center;color:#f8fafc;
-background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);
-box-shadow:0 20px 60px rgba(0,0,0,.45)}
-.kicker{font-size:12px;letter-spacing:.28em;color:#fde68a;margin-bottom:18px}
-.card h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:38px;margin-bottom:10px}
-.card p{font-size:14px;color:#cbd5e1;margin-bottom:22px;line-height:1.7}
-#nameInput{width:100%;padding:13px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
-background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none;margin-bottom:18px}
-#nameInput::placeholder{color:#94a3b8}
-#startBtn{width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:600;color:#1f2937;
-background:linear-gradient(135deg,#fde68a,#fca5a5);cursor:pointer;transition:transform .2s}
-#startBtn:active{transform:scale(.97)}
-#blessing{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;text-align:center;color:#e2e8f0;pointer-events:none}
-#blessing .big{font-size:18px;letter-spacing:.18em;margin-bottom:6px}
-#blessing .small{font-size:13px;color:#cbd5e1}
-#audio{display:none}
+#gate{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .8s ease}
+.card{width:min(92vw,430px);padding:38px 30px;border-radius:26px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center;color:#fff}
+.tag{letter-spacing:.22em;color:#f6d97b;font-size:14px;margin-bottom:22px}
+.card h1{font-size:42px;font-weight:700;margin-bottom:14px}
+.card p{color:rgba(255,255,255,.72);font-size:17px;margin-bottom:28px}
+input{width:100%;padding:15px 18px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:17px;outline:none;margin-bottom:22px}
+input::placeholder{color:rgba(255,255,255,.45)}
+button{width:100%;padding:16px;border:none;border-radius:16px;background:linear-gradient(90deg,#ffe08a,#ffb3a7);color:#3a2a20;font-size:18px;font-weight:700;cursor:pointer}
+.foot{position:fixed;left:0;right:0;bottom:26px;text-align:center;color:rgba(255,255,255,.78);z-index:5;pointer-events:none}
+.foot .big{font-size:24px;letter-spacing:.12em;margin-bottom:8px}
+.foot .small{font-size:15px;line-height:1.6}
+.hide{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <canvas id="snow"></canvas>
-<canvas id="treeCanvas"></canvas>
+<canvas id="tree"></canvas>
 
 <div id="gate">
   <div class="card">
-    <div class="kicker">✦ A LITTLE CHRISTMAS MAGIC ✦</div>
+    <div class="tag">✦ A LITTLE CHRISTMAS MAGIC ✦</div>
     <h1>写下你的名字</h1>
     <p>这棵树，只为这个名字亮起</p>
-    <input id="nameInput" placeholder="请在这里输入名字" autocomplete="off"/>
-    <button id="startBtn">点亮圣诞树 ✦</button>
+    <input id="nameInput" placeholder="请在这里输入名字">
+    <button id="lightBtn">点亮圣诞树 ✦</button>
   </div>
 </div>
 
-<div id="blessing">
-  <div class="big">圣诞快乐 十二月</div>
+<div class="foot">
+  <div class="big" id="titleText">圣诞快乐 十二月</div>
   <div class="small">喜而悦 希望我们的今天比昨天更幸福</div>
 </div>
 
 <audio id="audio" src="bgm.mp3" loop>
 
 <script>
-// ===== 基础画布 =====
 const snowC=document.getElementById('snow');
-const treeC=document.getElementById('treeCanvas');
-const sctx=snowC.getContext('2d');
-const tctx=treeC.getContext('2d');
-let W,H,DPR;
+const snowX=snowC.getContext('2d');
+const treeC=document.getElementById('tree');
+const ctx=treeC.getContext('2d');
+let W,H;
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2);
-  W=window.innerWidth; H=window.innerHeight;
-  [snowC,treeC].forEach(c=>{c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px'});
-  sctx.setTransform(DPR,0,0,DPR,0,0);
-  tctx.setTransform(DPR,0,0,DPR,0,0);
+  W=window.innerWidth;H=window.innerHeight;
+  [snowC,treeC].forEach(c=>{c.width=W;c.height=H});
 }
-window.addEventListener('resize',resize);resize();
+resize();window.addEventListener('resize',resize);
 
-// ===== 雪花 180 =====
-const flakes=[];
+const snows=[];
 for(let i=0;i<180;i++){
-  flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.8+.4,
-  vy:Math.random()*.5+.2,vx:(Math.random()-.5)*.3,ph:Math.random()*Math.PI*2});
+  snows.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,s:Math.random()*.7+.2,ph:Math.random()*6.28});
 }
 function drawSnow(t){
-  sctx.clearRect(0,0,W,H);
-  flakes.forEach(f=>{
-    f.y+=f.vy; f.x+=f.vx+Math.sin(t/1200+f.ph)*.25;
-    if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
-    sctx.beginPath();
-    sctx.fillStyle='rgba(255,255,255,.8)';
-    sctx.arc(f.x,f.y,f.r,0,Math.PI*2);
-    sctx.fill();
+  snowX.clearRect(0,0,W,H);
+  snows.forEach(p=>{
+    p.y+=p.s;p.x+=Math.sin(t/1200+p.ph)*.25;
+    if(p.y>H){p.y=-5;p.x=Math.random()*W}
+    snowX.beginPath();
+    snowX.fillStyle='rgba(255,255,255,.75)';
+    snowX.arc(p.x,p.y,p.r,0,6.28);snowX.fill();
   });
-  requestAnimationFrame(drawSnow);
 }
-drawSnow(0);
 
-// ===== 220 碎片：乱飘 → 汇聚锥形树 =====
 const totalPieces=220;
 const pieces=[];
-const CX=()=>W/2;
-const topY=()=>H*0.16;
-const treeH=()=>H*0.62;
-const maxR=()=>Math.min(W*0.34,230);
+function CX(){return W/2}
+function maxR(){return Math.min(W*0.36,230)}
 function treePoint(){
-  const p=Math.pow(Math.random(),0.72); // 0顶 1底
-  const y=topY()+p*treeH();
-  const rad=maxR()*p*(0.75+Math.random()*0.35);
+  const p=Math.pow(Math.random(),.65);
+  const y=(H*0.22)+p*(H*0.58);
+  const rad=maxR()*p*(0.75+Math.random()*.25);
   const a=Math.random()*Math.PI*2;
-  return {tx:CX()+Math.cos(a)*rad, ty:y, tz:(Math.random()-.5)*60};
+  return {tx:CX()+Math.cos(a)*rad,ty:y,tz:Math.sin(a)*rad*.55};
 }
 for(let i=0;i<totalPieces;i++){
   const tp=treePoint();
   pieces.push({
-    x:Math.random()*W, y:Math.random()*H, z:(Math.random()-.5)*120,
-    tx:tp.tx, ty:tp.ty, tz:tp.tz,
-    vx:(Math.random()-.5)*.6, vy:(Math.random()-.5)*.6,
-    hue:Math.random()<.72? (145+Math.random()*40) : (42+Math.random()*18),
-    size:Math.random()*2.2+1.2, ph:Math.random()*Math.PI*2
+    x:Math.random()*W,y:Math.random()*H,
+    tx:tp.tx,ty:tp.ty,tz:tp.tz,
+    vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,
+    hue:Math.random()<.72?(145+Math.random()*90):(35+Math.random()*25),
+    size:Math.random()*2.2+1.2,ph:Math.random()*6.28
   });
 }
 let started=false;
 let spin=0;
 function lerp(a,b,k){return a+(b-a)*k}
+
+const photos=[];
+for(let i=0;i<17;i++){
+  const img=new Image();
+  img.src='pic'+i+'.jpg';
+  photos.push(img);
+}
+
 function drawTree(t){
-  tctx.clearRect(0,0,W,H);
+  ctx.clearRect(0,0,W,H);
   spin += started ? 0.004 : 0.012;
-  const cx=CX(), cy=H*0.52;
-  pieces.forEach((p,i)=>{
+  const cx=CX(),cy=H*0.52;
+
+  pieces.forEach(p=>{
     if(started){
-      p.x=lerp(p.x,p.tx,0.045);
-      p.y=lerp(p.y,p.ty,0.045);
-      p.z=lerp(p.z,p.tz,0.045);
+      p.x=lerp(p.x,p.tx,.045);
+      p.y=lerp(p.y,p.ty,.045);
+      p.z=lerp(p.z||0,p.tz,.045);
     }else{
-      p.x+=p.vx; p.y+=p.vy;
-      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
     }
     const rx=p.x-cx, ry=p.y-cy;
-    const cos=Math.cos(spin), sin=Math.sin(spin);
-    const x=cx+rx*cos - p.z*sin*0.35;
-    const y=cy+ry + p.z
+    const cos=Math.cos(spin),sin=Math.sin(spin);
+    const x=cx+rx*cos-(p.z||0)*sin*.35;
+    const y=cy+ry+(p.z||0);
+    const glow=.7+Math.sin(t/500+p.ph)*.3;
+    ctx.beginPath();
+    ctx.fillStyle=`hsla(${p.hue},90%,68%,${glow})`;
+    ctx.shadowColor=`hsla(${p.hue},90%,65%,.9)`;
+    ctx.shadowBlur=10;
+    ctx.arc(x,y,p.size,0,6.28);ctx.fill();
+  });
+  ctx.shadowBlur=0;
+
+  if(started){
+    const sy=H*0.20;
+    ctx.save();
+    ctx.translate(cx,sy);
+    ctx.rotate(t/1400);
+    ctx.fillStyle='#ffd85c';
+    ctx.shadowColor='#ffd85c';ctx.shadowBlur=22;
+    ctx.beginPath();
+    for(let i=0;i<10;i++){
+      const r=i%2===0?18:8;
+      const a=i*Math.PI/5-Math.PI/2;
+      ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+    }
+    ctx.closePath();ctx.fill();ctx.restore();
+
+    ctx.save();
+    ctx.translate(cx,H*0.78);
+    ctx.fillStyle='#f5c542';
+    ctx.shadowColor='#f5c542';ctx.shadowBlur=16;
+    ctx.beginPath();
+    ctx.moveTo(-16,8);
+    ctx.quadraticCurveTo(-12,-14,0,-14);
+    ctx.quadraticCurveTo(12,-14,16,8);
+    ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.arc(0,12,5,0,6.28);ctx.fill();
+    ctx.restore();
+
+    const orbitR=maxR()+42;
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(spin*.6);
+    ctx.setLineDash([6,10]);
+    ctx.strokeStyle='rgba(255,255,255,.35)';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.ellipse(0,0,orbitR,orbitR*.38,0,0,6.28);ctx.stroke();
+    ctx.setLineDash([]);
+    photos.forEach((img,i)=>{
+      const a=i/17*Math.PI*2;
+      const px=Math.cos(a)*orbitR;
+      const py=Math.sin(a)*orbitR*.38;
+      const s=34;
+      ctx.save();
+      ctx.translate(px,py);
+      ctx.rotate(Math.sin(t/900+i)*.08);
+      ctx.fillStyle='rgba(255,255,255,.9)';
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(-s/2-3,-s/2-3,s+6,s+6,10);
+      else ctx.rect(-s/2-3,-s/2-3,s+6,s+6);
+      ctx.fill();
+      if(img.complete&&img.naturalWidth){
+        ctx.save();
+        ctx.beginPath();
+        if(ctx.roundRect)ctx.roundRect(-s/2,-s/2,s,s,8);
+        else ctx.rect(-s/2,-s/2,s,s);
+        ctx.clip();
+        ctx.drawImage(img,-s/2,-s/2,s,s);
+        ctx.restore();
+      }
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+}
+
+function loop(t){
+  drawSnow(t);
+  drawTree(t);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+document.getElementById('lightBtn').addEventListener('click',()=>{
+  const v=document.getElementById('nameInput').value.trim();
+  if(!v){alert('先写下你的名字哦');return}
+  started=true;
+  document.getElementById('gate').classList.add('hide');
+  document.getElementById('titleText').textContent='圣诞快乐 · '+v.toUpperCase();
+  const audio=document.getElementById('audio');
+  audio.play().catch(()=>{});
+});
+</script>
+</body>
+</html>
